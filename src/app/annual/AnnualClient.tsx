@@ -38,7 +38,11 @@ const THEMES = [
 
 type ThemeId = (typeof THEMES)[number]["id"];
 
-const ORDER_NUMBER_MAX = 64;
+// STORES のオーダー番号はランダムな10桁の数字。数字以外は受け付けない（API と同じ規則）
+const ORDER_NUMBER_PATTERN = /^[0-9]{10}$/;
+/** 全角数字・前後の空白・先頭の # をそろえる（API の正規化と同じ） */
+const normalizeOrderNumber = (value: string) =>
+  value.normalize("NFKC").trim().replace(/^#/, "").trim();
 const CALL_NAME_MAX = 50;
 const CONCERN_MAX = 200;
 
@@ -131,7 +135,7 @@ const placeConfirmStyle: React.CSSProperties = {
 
 // ── ヘルパー ──────────────────────────────────────────────
 const FIELD_LABELS: Record<FieldKey, string> = {
-  order: "STORES の注文番号",
+  order: "STORES のオーダー番号",
   name: "お名前",
   email: "メールアドレス",
   emailConfirm: "メールアドレス（確認用）",
@@ -303,9 +307,9 @@ export default function AnnualClient() {
 
   function validate(place: BirthPlaceResolution | null): FieldErrors {
     const errors: FieldErrors = {};
-    if (orderNumber.trim() === "") errors.order = "STORES の注文番号をご入力ください。";
-    else if (countChars(orderNumber.trim()) > ORDER_NUMBER_MAX)
-      errors.order = `注文番号は${ORDER_NUMBER_MAX}字以内でご入力ください。`;
+    if (orderNumber.trim() === "") errors.order = "STORES のオーダー番号をご入力ください。";
+    else if (!ORDER_NUMBER_PATTERN.test(normalizeOrderNumber(orderNumber)))
+      errors.order = "オーダー番号は10桁の数字でご入力ください。";
     if (callName.trim() === "") errors.name = "お名前をご入力ください。";
     else if (countChars(callName.trim()) > CALL_NAME_MAX)
       errors.name = `お名前は${CALL_NAME_MAX}字以内でご入力ください。`;
@@ -374,7 +378,7 @@ export default function AnnualClient() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            order_number: orderNumber.trim(),
+            order_number: normalizeOrderNumber(orderNumber),
             call_name: callName.trim(),
             email: email.trim(),
             year: Number(year),
@@ -432,7 +436,7 @@ export default function AnnualClient() {
     if (status === 409) {
       setFormError(
         <>
-          この注文番号のお申し込みは、すでに受け付けています。自動返信メールをご確認ください。
+          このオーダー番号のお申し込みは、すでに受け付けています。自動返信メールをご確認ください。
           <br />
           内容の訂正は{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} style={{ textDecoration: "underline" }}>
@@ -638,7 +642,7 @@ export default function AnnualClient() {
               }}
             >
               このフォームは、STORES で上記の商品をご購入いただいた方のためのものです。
-              ご購入後の注文番号と、鑑定書の作成に必要な出生情報をご入力ください。
+              ご購入後のオーダー番号と、鑑定書の作成に必要な出生情報をご入力ください。
             </p>
           </div>
 
@@ -664,11 +668,12 @@ export default function AnnualClient() {
 
             <div style={{ marginBottom: 24 }}>
               <label htmlFor="annual-order" style={{ ...legendStyle, display: "block" }}>
-                STORES の注文番号 <span style={{ color: "var(--c-pink)" }}>*</span>
+                STORES のオーダー番号（10桁の数字） <span style={{ color: "var(--c-pink)" }}>*</span>
               </label>
               <input
                 id="annual-order"
                 type="text"
+                inputMode="numeric"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 className="placeholder:text-c-teal-green"
