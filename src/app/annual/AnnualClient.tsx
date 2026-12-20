@@ -10,7 +10,7 @@
  *   NEXT_PUBLIC_API_URL            バックエンド（FastAPI）のベース URL
  *   NEXT_PUBLIC_TURNSTILE_SITE_KEY Turnstile サイトキー（未設定時は Cloudflare の開発用テストキー）
  *
- * ※ 入力画面の文面は 2026-12-21 依頼者確定。受付完了の文面は【仮】。
+ * ※ 入力画面・受付完了の文面は 2026-12-21 依頼者確定。
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -520,7 +520,7 @@ export default function AnnualClient() {
 
   // ─── State: Done（受付完了。出生情報・鑑定内容は表示しない） ───
   if (pageState === "done") {
-    // 【仮】受付完了の文面（確定は依頼者）
+    // 受付完了の文面（2026-12-21 依頼者確定）
     return (
       <>
         <Header variant="interior" />
@@ -537,7 +537,7 @@ export default function AnnualClient() {
                 marginBottom: 32,
               }}
             >
-              お申し込みを受け付けました
+              ご入力を受け付けました
             </p>
 
             <div
@@ -553,8 +553,8 @@ export default function AnnualClient() {
               }}
             >
               <p style={{ marginBottom: 16 }}>
-                ご入力のメールアドレスに、自動返信メールをお送りしました。
-                届かない場合は、迷惑メールフォルダをご確認ください。
+                いただいたメールアドレスに、自動返信メールをお送りしました。
+                もし届かない場合には、迷惑メールフォルダをご確認ください。
                 それでも見つからないときは{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`} style={{ textDecoration: "underline" }}>
                   {CONTACT_EMAIL}
@@ -563,7 +563,7 @@ export default function AnnualClient() {
               </p>
               <p>
                 出生情報を受け取ってから10日以内に、鑑定書（PDF）をメールでお届けします。
-                12月30日〜1月3日は日数に含まれません。
+                12月30日〜1月3日は日数に含まれません（例：12月29日に受領の場合、お届けは1月13日）。
               </p>
             </div>
 
