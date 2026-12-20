@@ -10,7 +10,7 @@
  *   NEXT_PUBLIC_API_URL            バックエンド（FastAPI）のベース URL
  *   NEXT_PUBLIC_TURNSTILE_SITE_KEY Turnstile サイトキー（未設定時は Cloudflare の開発用テストキー）
  *
- * ※ コピー（見出し・注記・受付完了の文面）は【仮】。確定は依頼者。
+ * ※ 入力画面の文面は 2026-12-21 依頼者確定。受付完了の文面は【仮】。
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -28,12 +28,14 @@ import {
 } from "@/lib/birth-place";
 
 // ── 定数 ──────────────────────────────────────────────────
+// 値はローカルの年間版（reading_prompt_annual.py の THEME_TITLES）と同じ5つ。表記と注釈は 2026-12-21 依頼者指定
+// （relationships・self の注釈は、年間版の章の中身に合わせた Claude Code の案）
 const THEMES = [
-  { id: "career", label: "仕事・天職" },
-  { id: "partnership", label: "恋愛・結婚・パートナーシップ" },
-  { id: "money", label: "お金の流れ" },
-  { id: "relationships", label: "人間関係" },
-  { id: "self", label: "自分を整える・学びと成長" },
+  { id: "career", label: "仕事・天職", note: "転職・起業・働き方・職場の関係" },
+  { id: "partnership", label: "恋愛・結婚・パートナーシップ", note: "婚期・相手の傾向・関係性" },
+  { id: "money", label: "お金との関わり方", note: "収入・資産・金銭感覚" },
+  { id: "relationships", label: "人間関係", note: "家族・職場・友人など、身近な人との関係" },
+  { id: "self", label: "自分を整える・学びと成長", note: "心の落ち着き・学び・成長の方向" },
 ] as const;
 
 type ThemeId = (typeof THEMES)[number]["id"];
@@ -608,7 +610,7 @@ export default function AnnualClient() {
               ✶
             </p>
 
-            {/* 【仮】見出し・導入（確定は依頼者） */}
+            {/* 見出し・導入（2026-12-21 依頼者確定） */}
             <h1
               style={{
                 fontFamily: "var(--font-shuei)",
@@ -702,7 +704,7 @@ export default function AnnualClient() {
 
             <div style={{ marginBottom: 24 }}>
               <label htmlFor="annual-email" style={{ ...legendStyle, display: "block" }}>
-                メールアドレス（鑑定書の納品先） <span style={{ color: "var(--c-pink)" }}>*</span>
+                メールアドレス（鑑定書のお届け先） <span style={{ color: "var(--c-pink)" }}>*</span>
               </label>
               <input
                 id="annual-email"
@@ -790,9 +792,9 @@ export default function AnnualClient() {
                   ))}
                 </select>
               </div>
-              {/* 【仮】対象外の案内（確定は依頼者） */}
+              {/* 対象外の案内（2026-12-21 依頼者確定） */}
               <p style={helpTextStyle}>
-                出生時刻や出生地がわからない方は、この鑑定の対象外となります。
+                出生時刻や出生地がわからない場合、時期が算出できないため、この鑑定の対象外となります。
                 ご不明な点は{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`} style={{ textDecoration: "underline" }}>
                   {CONTACT_EMAIL}
@@ -827,7 +829,7 @@ export default function AnnualClient() {
                 ))}
               </datalist>
               <p style={helpTextStyle}>
-                市区町村までで十分です。住所を貼り付けても、番地以下は送信しません。
+                市区町村までで十分です。住所を丸ごと貼り付けても、番地以下は参照しません。
                 <br />
                 昔の市町村名（例：保谷市）や緯経度（例：35.68, 139.76）でも調べられます。
               </p>
@@ -931,6 +933,16 @@ export default function AnnualClient() {
                         }}
                       >
                         {item.label}
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: "0.75rem",
+                            fontWeight: 400,
+                            color: "var(--c-teal-green)",
+                          }}
+                        >
+                          {item.note}
+                        </span>
                       </span>
                     </label>
                   );
@@ -942,7 +954,7 @@ export default function AnnualClient() {
             {/* いま気になっていること（任意・200字まで） */}
             <div style={{ marginBottom: 32 }}>
               <label htmlFor="annual-concern" style={{ ...legendStyle, display: "block" }}>
-                いま気になっていること（任意）
+                いま気になっていること。上記テーマの補足としてお書きください（任意）
               </label>
               <textarea
                 id="annual-concern"
@@ -969,7 +981,7 @@ export default function AnnualClient() {
               {fieldErrors.concern && <p style={fieldErrorStyle}>{fieldErrors.concern}</p>}
             </div>
 
-            {/* 同意（必須）。TODO(依頼者確認): 免責事項・キャンセル規定の本文は未確定。下の文面は仮 */}
+            {/* 同意（必須）。文面は 2026-12-21 依頼者確定 */}
             <div style={{ marginBottom: 20 }}>
               <label
                 style={{
@@ -989,13 +1001,13 @@ export default function AnnualClient() {
                   style={{ marginTop: 5, accentColor: "var(--c-teal)" }}
                 />
                 <span>
-                  【仮】鑑定の内容は自己理解のための参考であり、医療・法律・投資などの判断の代わりにはなりません。
-                  キャンセルは鑑定書の作成着手前に限り全額返金し、着手後はお受けできません。これらに同意します。{" "}
+                  鑑定は自己理解のための参考にするもので、医療・法律・投資などに関して助言、判断を行うものでないことを理解しています。
+                  キャンセルは鑑定書の作成着手前に限り全額返金とし、着手後はお受けできません。これらに同意します。{" "}
                   <span style={{ color: "var(--c-pink)" }}>*</span>
                 </span>
               </label>
               <p style={helpTextStyle}>
-                個人情報の取り扱いは{" "}
+                なお、個人情報の取り扱いは、{" "}
                 <Link href="/legal/privacy" style={{ textDecoration: "underline" }}>
                   プライバシーポリシー
                 </Link>
@@ -1023,7 +1035,7 @@ export default function AnnualClient() {
                   onChange={(e) => setTestimonialOk(e.target.checked)}
                   style={{ marginTop: 5, accentColor: "var(--c-teal)" }}
                 />
-                <span>お客様の声として、感想を匿名で掲載することに同意します（任意）</span>
+                <span>お客様の声として、感想を匿名で掲載させていただくことがあります。これについて同意します（任意）</span>
               </label>
             </div>
 
